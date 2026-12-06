@@ -6,8 +6,8 @@
 }:
 runCommand "chdman-${mame.version}"
   {
-    # The wrapped tools add the main MAME output to XDG_DATA_DIRS. chdman does
-    # not use those emulator assets, so install the underlying binary directly.
+    # Some nixpkgs revisions wrap the tools to add MAME assets to XDG_DATA_DIRS.
+    # Install the standalone binary so chdman never pulls those assets in.
     disallowedReferences = [
       mame
       mame-tools
@@ -25,5 +25,9 @@ runCommand "chdman-${mame.version}"
     };
   }
   ''
-    install -Dm755 ${mame-tools}/bin/.chdman-wrapped "$out/bin/chdman"
+    chdman=${mame-tools}/bin/.chdman-wrapped
+    if [ ! -f "$chdman" ]; then
+      chdman=${mame-tools}/bin/chdman
+    fi
+    install -Dm755 "$chdman" "$out/bin/chdman"
   ''
