@@ -12,20 +12,20 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "firecrawl-cli";
-  version = "1.24.6";
+  version = "1.30.0";
 
   src = fetchFromGitHub {
     owner = "firecrawl";
     repo = "cli";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-5CULHaMxRq1HCZo37z8CGfkBQ5oQG/6fF77zQM8xv+E=";
+    hash = "sha256-WIICx/oyhRD76kI6uUiSIwpVs1YH6HBPMGWuVcxVr54=";
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_10;
     fetcherVersion = 3;
-    hash = "sha256-fQqxe/4W+/N29QcJdeKmVfKQmgNy0+87DmUSVSCgrUc=";
+    hash = "sha256-B0goakBxxkgG4JNq5eAonXCmkl1MdaStdhJb/pFFY3Q=";
   };
 
   nativeBuildInputs = [

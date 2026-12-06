@@ -2,34 +2,35 @@
   lib,
   buildNpmPackage,
   fetchFromGitHub,
-  nix-update-script,
+  jq,
   nodejs_24,
 }:
 
 buildNpmPackage rec {
   pname = "gondolin";
-  version = "0.12.0-unstable-2026-07-06";
+  version = "0.14.0";
 
   src = fetchFromGitHub {
     owner = "earendil-works";
     repo = "gondolin";
-    rev = "29fa74d802112f29c720990aced26165e0d57d84";
-    hash = "sha256-pjXCSIIbnwxbsAR+heX6j56Ygtt2yDlv6wQ7Y+rtAGk=";
+    tag = "v${version}";
+    hash = "sha256-sOEHON0LkUtrZQSIyZJ8sxqGK7VxxRIqdy3uh/VD1p8=";
   };
 
   sourceRoot = "${src.name}/host";
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-cV7p7NAL6JaICqUWFQFYfKc5JpzfIOPdJYbBgem9RRQ=";
+  npmDepsHash = "sha256-BABX7mYRYf1uS5z7jFNUzwaLIpD5/tEQJwNvgbAt+SQ=";
 
+  # Upstream uses a pnpm workspace. The local npm lock covers the host CLI,
+  # which uses QEMU without the optional libkrun runners.
   postPatch = ''
-    sed -i '/^  "optionalDependencies": {/,/^  },$/d' package.json
+    cp ${./package-lock.json} package-lock.json
+    ${lib.getExe jq} 'del(.optionalDependencies)' package.json > package.json.tmp
+    mv package.json.tmp package.json
   '';
 
-  npmFlags = [ "--omit=optional" ];
   npmBuildScript = "build";
-
-  passthru.updateScript = nix-update-script { extraArgs = [ "--version=branch" ]; };
 
   meta = {
     description = "Alpine Linux sandbox for running untrusted code with controlled filesystem and network access";

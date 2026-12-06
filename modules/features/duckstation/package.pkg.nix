@@ -1,18 +1,18 @@
 # DuckStation from upstream's AppImage. nixpkgs removed its source build at
 # upstream's request (2026-03-14) and points users to the AppImage instead.
-# Upstream tags each build `v0.1-<n>`; bump `version` and `hash` together.
+# Upstream publishes Linux AppImages on its rolling stable release.
+# Keep the version and hash in sync with the downloaded AppImage.
 {
   lib,
   appimageTools,
   fetchurl,
-  nix-update-script,
 }:
 let
   pname = "duckstation";
-  version = "0.1-12083";
+  version = "0.1-13119";
   src = fetchurl {
-    url = "https://github.com/stenzek/duckstation/releases/download/v${version}/DuckStation-x64.AppImage";
-    hash = "sha256-xebwRfaiQggvyvqfAtVq2JXiM7lCcoeI0jKtDAx2XCQ=";
+    url = "https://github.com/stenzek/duckstation/releases/download/latest/DuckStation-x64.AppImage";
+    hash = "sha256-E4fkSUPUFAWbDe7gXhJUP2BUaGoBF1m09EEMNpBK9nQ=";
   };
   contents = appimageTools.extract { inherit pname version src; };
 in
@@ -31,8 +31,6 @@ appimageTools.wrapType2 {
     install -Dm644 ${contents}/org.duckstation.DuckStation.png \
       $out/share/icons/hicolor/512x512/apps/org.duckstation.DuckStation.png
   '';
-
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Fast PlayStation 1 emulator";

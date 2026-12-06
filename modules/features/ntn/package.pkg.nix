@@ -17,14 +17,18 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "ntn";
-  version = "0.23.13";
+  version = "0.23.36";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/ntn/-/ntn-${finalAttrs.version}.tgz";
-    hash = "sha256-NHLun1oYG3QvmnAOajyr6oMD1h5O5kBBKPIPyoyn7Bs=";
+    hash = "sha256-ps1YCh+utVkgj2crvb+u8bYb8E8B0d2X3QEKNKSZ1Co=";
   };
 
   sourceRoot = "package";
+
+  dontBuild = true;
+  dontStrip = true;
+  dontPatchELF = true;
 
   installPhase = ''
     runHook preInstall

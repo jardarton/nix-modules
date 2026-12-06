@@ -20,7 +20,7 @@ in
   options.modules.home.devops = {
     kliPackage = mkOption {
       type = types.package;
-      description = "Kli package to install with the Kubernetes tools.";
+      description = "Ku package to install with the Kubernetes tools.";
     };
 
     enableDocker = mkEnableOption "enable docker and related";

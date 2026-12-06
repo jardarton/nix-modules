@@ -10,13 +10,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "hbcdump";
-  version = "260318099.0.4";
+  version = "260318099.0.9";
 
   src = fetchFromGitHub {
     owner = "facebook";
     repo = "hermes";
     tag = "hermes-v${finalAttrs.version}";
-    hash = "sha256-ZH1BraxaRsEs/uGlJ8oXrUg/pl2kj8jkdavJ7Ly5JNg=";
+    hash = "sha256-PbKWQ6P6WQKAyq0Ofe6Qi5VGGMM9ePNTWoE7KTdlDAs=";
   };
 
   buildInputs = [ icu ];

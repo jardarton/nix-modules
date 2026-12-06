@@ -17,14 +17,14 @@
 
 stdenv.mkDerivation rec {
   pname = "cclip";
-  version = "3.3.1-unstable-2026-03-17";
+  version = "3.3.2";
 
   src = fetchgit {
     url = "https://github.com/heather7283/cclip.git";
-    rev = "83b0d80519acd5868bf7ed0114cb312c89828e74";
+    rev = "55521a83278f4a1c1bf96b6b25bf543c8350d4c3";
     branchName = "main";
     leaveDotGit = false;
-    sha256 = "sha256-EFfLqMfP3MgEKK0NYEETHTMhWpe64MMXnNNPVBaeTQw=";
+    sha256 = "sha256-tUS6EGXSbd46lcDO2/GXxJv9ym3QaCt0k7ufnyvXH1Q=";
 
   };
 
@@ -34,12 +34,12 @@ stdenv.mkDerivation rec {
     git
     ninja # Meson often uses Ninja as its backend
     pkg-config
+    wayland-scanner
   ];
 
   buildInputs = [
     sqlite
     wayland
-    wayland-scanner
     xxhash
   ];
 

@@ -28,12 +28,26 @@
       pkgs,
       ...
     }:
+    let
+      inherit (pkgs.python3Packages) angr pycparser;
+    in
     {
       packages = {
         hbcdump = pkgs.callPackage ./reverse-engineering/hbcdump.pkg.nix { };
       }
       // lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
-        angr = pkgs.python3Packages.angr;
+        angr = angr.overridePythonAttrs (old: {
+          # angr 10.0.7 predates the upstream fix for pycparser 3.12.
+          patches =
+            (old.patches or [ ])
+            ++ lib.optional (angr.version == "10.0.7" && lib.versionAtLeast pycparser.version "3.12") (
+              pkgs.fetchpatch2 {
+                url = "https://github.com/angr/angr/commit/9411b1b87d077d6ab954b0f7e433dc8f466a4857.patch";
+                includes = [ "angr/sim_type.py" ];
+                hash = "sha256-vcjOK9K7M8OBsPzKmyzLjFN9igTNQi/8sl0yuIE6vNI=";
+              }
+            );
+        });
       };
 
       checks = lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {

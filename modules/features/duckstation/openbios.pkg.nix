@@ -36,13 +36,13 @@ let
 in
 stdenvNoCC.mkDerivation {
   pname = "openbios";
-  version = "0-unstable-2026-11-04";
+  version = "0-unstable-2026-12-05";
 
   src = fetchFromGitHub {
     owner = "pcsx-redux";
     repo = "nugget";
-    rev = "80f296b4fe1c29bd391d35d33071453a0d94f569";
-    hash = "sha256-8VI4Yr1+wMew1lqsBTPqNbeHNxuO4Egsqt8I87dPsx4=";
+    rev = "200ed60e1905d72ff0f49e95772689be0b2ba0e9";
+    hash = "sha256-WjsD4po+zw0rcqQRB+cNwMtScOp1pe07ngsk2gQYBc0=";
   };
 
   # Freestanding firmware; the Makefile sets its own code generation flags.

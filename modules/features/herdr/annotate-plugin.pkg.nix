@@ -4,26 +4,27 @@
   lib,
   src,
   stdenv,
+  zlib,
 }:
 let
-  version = "0.8.0";
-  herdrAnnotateVersion = "0.2.0";
-  plannotatorTuiVersion = "0.9.4";
+  version = "0.19.0";
+  herdrAnnotateVersion = "0.2.4";
+  plannotatorTuiVersion = "0.19.0";
   targets = {
     x86_64-linux = {
       name = "x86_64-unknown-linux-gnu";
-      annotateHash = "sha256-o+9OcnhLuoz3nlgtYCHKNPDWAPFw2jCVvMYKh7G8uUI=";
-      tuiHash = "sha256-1U3GA8lfcQZ3vBPr5rJLLm6xDOdhV3r4qVoFAChit00=";
+      annotateHash = "sha256-ggpribpM1MTXhu2HWdrSDA01tZT1PNJ4vnu/8lx7EGI=";
+      tuiHash = "sha256-0qgpFUvZ0dU35ug0wJRWPX0sPsA0l8MsTQU10GMc+3Q=";
     };
     aarch64-linux = {
       name = "aarch64-unknown-linux-gnu";
-      annotateHash = "sha256-xNOA7VpwzXtDZCgsPXApCkgal5NQYrvlxnJXmRxpH28=";
-      tuiHash = "sha256-45B3qsLh537XmNJZD4Rc+ZjkVvoqIS/nyuLiX+v2III=";
+      annotateHash = "sha256-lgjyNTPZAKrKD25Uy07yO6xuj5fdiagIdKN9bBrr7Tg=";
+      tuiHash = "sha256-ZW3DnchnZeGmlbtLI2AvXPyyUqHVf8WntpVOiaOzd8c=";
     };
     aarch64-darwin = {
       name = "aarch64-apple-darwin";
-      annotateHash = "sha256-WpxT03fNh+ZN4BueQ8hJBFP2q4GhExHTQKS/8HDqQwg=";
-      tuiHash = "sha256-qdpJ3WpE00lP7Q6DZsoymW7N9A4CcfztQQzsPIg5F10=";
+      annotateHash = "sha256-kSWnyd13H47ndzzZRoM1nlivfLjMZeZC5mNno9Ezpzc=";
+      tuiHash = "sha256-EL6lrKqY4dU4s4B8K5WYhFBpQcQ8HnzVckjy8xw73do=";
     };
   };
   target =
@@ -43,8 +44,12 @@ stdenv.mkDerivation {
   inherit version src;
 
   dontBuild = true;
+  dontStrip = true;
   nativeBuildInputs = lib.optional stdenv.hostPlatform.isLinux autoPatchelfHook;
-  buildInputs = lib.optional stdenv.hostPlatform.isLinux stdenv.cc.cc.lib;
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
+    stdenv.cc.cc.lib
+    zlib
+  ];
 
   installPhase = ''
     runHook preInstall

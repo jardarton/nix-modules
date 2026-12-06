@@ -97,7 +97,7 @@ in
     home.file.".config/nvim" = {
       source = fetchGit {
         url = "https://github.com/jardarton/neovim.git";
-        rev = "26b7fca2af9aad89614ce55a6be66a07960c77b7";
+        rev = "d1040a3a3de2e7007c895a3685aba5fe1c561614";
         ref = "nixcats";
       };
       recursive = true;

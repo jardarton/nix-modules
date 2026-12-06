@@ -19,7 +19,7 @@
       inputs.systems.follows = "fsel/flake-utils/systems";
       # Override upstream's gitlab.gnome.org input with its GitHub mirror to
       # avoid GitLab fetch failures.
-      inputs.gnome-shell.url = "github:GNOME/gnome-shell/ef02db02bf0ff342734d525b5767814770d85b49";
+      inputs.gnome-shell.url = "github:GNOME/gnome-shell/50.1";
     };
     textfox = {
       url = "github:adriankarlen/textfox";
@@ -39,13 +39,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.scenefx.inputs.flake-utils.follows = "fsel/flake-utils";
     };
-    naersk = {
-      url = "github:nix-community/naersk";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     fsel = {
       url = "github:Mjoyufull/fsel";
-      inputs.naersk.follows = "naersk";
+      inputs.naersk.inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     llm-agents = {
@@ -58,7 +54,6 @@
       url = "github:modem-dev/hunk";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.bun2nix.inputs.flake-parts.follows = "flake-parts";
-      inputs.bun2nix.inputs.treefmt-nix.follows = "llm-agents/treefmt-nix";
     };
     herdr = {
       url = "github:ogulcancelik/herdr";
