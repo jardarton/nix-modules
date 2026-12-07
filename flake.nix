@@ -90,6 +90,11 @@
       inputs.flake-utils.follows = "fsel/flake-utils";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Prebuilt Rex releases (stable channel); `nix flake update rex` upgrades.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
