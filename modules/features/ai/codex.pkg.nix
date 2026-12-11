@@ -16,7 +16,7 @@
 }:
 
 let
-  version = "0.174.0";
+  version = "0.177.1";
 
   # Prebuilt Rust binaries from the upstream GitHub release. The Linux assets
   # are statically linked against musl, so they need no ELF patching.
@@ -29,20 +29,20 @@ let
 
   hashes = {
     "x86_64-unknown-linux-musl" = {
-      codex = "sha256-9yRAMgTpxCzk1PfUo94Vsdeq2yZ80N2G4fjW5tpUrKE=";
-      codex-code-mode-host = "sha256-nN0xDzb3LnyrYYVqniGCBRIjW9QZI+qx+Gz3NiPRHnQ=";
+      codex = "sha256-AwTlw/+DtHoqprpkeZucX8u5St4ZxhKa+hC2SQDhVNU=";
+      codex-code-mode-host = "sha256-u3tzLDlau4OphSRc1SK0LUwhu79qjv3yNhN9IR62sTU=";
     };
     "aarch64-unknown-linux-musl" = {
-      codex = "sha256-Dp0Wctq6vn/wrNt4Em1E+u+rp0gYBefxra1vluNxJ18=";
-      codex-code-mode-host = "sha256-OqA271cEvWm2qHmizWYCafs0QZQjdz+74P5JEQmyUZg=";
+      codex = "sha256-5i4tFhDW2YrteIXoj3BC+dd/lNzU2/RPb941uevVgYY=";
+      codex-code-mode-host = "sha256-AfDl3R2+BGjyWdkGnizvAk7fvHwP8fa8iEabk7ZnOwU=";
     };
     "x86_64-apple-darwin" = {
-      codex = "sha256-qlKRLFnXHmv9YeyK8rXaGTo2ozP7VLuBzCpR2kXVlXw=";
-      codex-code-mode-host = "sha256-eCF0Bl38wPmVNUIHo8LxZAcXVNlVDy/4Mne9mgHJ19Y=";
+      codex = "sha256-Mi5/KNlXjAFXpoBYTUsLDW1TmFFZ6FEmqQESHSh48/8=";
+      codex-code-mode-host = "sha256-pJXZ5LkfTpVXjS+RKht3Jt55NLnWZiblCpkOL2NGR6A=";
     };
     "aarch64-apple-darwin" = {
-      codex = "sha256-EprsIRovyv/HKS/KS32aQT2qh7HLViuDsx7TBYuyItA=";
-      codex-code-mode-host = "sha256-1NCcdPJ5MlFp+Iav9NDgZAohMc4j1tRzvo/J6lQJ8Fg=";
+      codex = "sha256-+gZA6cJgr22RZcdz5SHBZE1iuaki7tTD1GBLqXudvHw=";
+      codex-code-mode-host = "sha256-yeP9asXTwL50VoDf6zltyO4DEpZlm0mnvGJtpG7v2ug=";
     };
   };
 
