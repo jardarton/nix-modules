@@ -22,6 +22,24 @@ in
       description = "Whether to install Hunk and use it as the Git diff pager.";
     };
 
+    ghDash.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether to install gh-dash, a terminal dashboard for GitHub pull requests and issues.";
+    };
+
+    mergiraf.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether to install Mergiraf and use it as the merge driver for all files.";
+    };
+
+    difftastic.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether to install Difftastic and use it as Lazygit's diff renderer.";
+    };
+
     hunkPackage = lib.mkOption {
       type = lib.types.package;
       description = "Hunk package used as the Git pager.";
@@ -64,7 +82,7 @@ in
 
     programs.git = {
       enable = lib.mkDefault true;
-      attributes = [
+      attributes = lib.mkIf cfg.mergiraf.enable [
         "* merge=mergiraf"
       ];
       settings = {
@@ -81,10 +99,10 @@ in
     home.packages = [
       pkgs.git
       pkgs.gh
-      pkgs.gh-dash
-      pkgs.mergiraf
-      pkgs.difftastic
     ]
+    ++ lib.optional cfg.ghDash.enable pkgs.gh-dash
+    ++ lib.optional cfg.mergiraf.enable pkgs.mergiraf
+    ++ lib.optional cfg.difftastic.enable pkgs.difftastic
     ++ lib.optional cfg.hunk.enable cfg.hunkPackage
     ++ lib.optional cfg.worktrunk.enable cfg.worktrunk.package;
 
@@ -109,7 +127,7 @@ in
         gui = {
           border = "rounded";
         };
-        git = {
+        git = lib.mkIf cfg.difftastic.enable {
           diffRenderers = [
             {
               type = "extDiff";
