@@ -1,4 +1,4 @@
-"""PAM helper that gates sudo calls from coding agents behind ntfy approval.
+"""PAM helper that gates sudo calls from coding agents behind phone approval.
 
 pam_exec runs this once per PAM phase with PAM_TYPE set. The parent process
 is sudo, whose environment and ancestry decide whether an agent is calling.
@@ -88,18 +88,27 @@ def detect_agent(config, sudo_pid):
     return None
 
 
-def describe(sudo_pid):
+def describe(sudo_pid, backend):
     try:
-        argv = [a.decode(errors="replace") for a in read_proc(sudo_pid, "cmdline").split(b"\0") if a]
+        raw = read_proc(sudo_pid, "cmdline")
+        if backend == "godkjenn":
+            # Keep empty arguments and refuse incomplete or undecodable text.
+            if not raw.endswith(b"\0"):
+                raise ValueError("incomplete command")
+            argv = raw[:-1].decode().split("\0")
+        else:
+            argv = [a.decode(errors="replace") for a in raw.split(b"\0") if a]
         # The setuid wrapper runs sudo by its store path, which is just noise.
         command = shlex.join([os.path.basename(argv[0]), *argv[1:]])
     except OSError:
+        if backend == "godkjenn":
+            raise
         command = "sudo (command unavailable)"
     try:
         cwd = os.readlink(f"/proc/{sudo_pid}/cwd")
     except OSError:
         cwd = "?"
-    if len(command) > 1500:
+    if backend == "ntfy" and len(command) > 1500:
         command = command[:1500] + " …"
     return command, cwd
 
@@ -125,6 +134,19 @@ def request(url, token, data=None):
 
 
 def ask_phone(config, agent, command, cwd):
+    if config["backend"] == "godkjenn":
+        sys.path.insert(0, config["clientPath"])
+        from godkjenn_client import request as exchange, visible
+
+        # The client's ask_phone swallows size errors. Use the same fields
+        # with request() so the caller can distinguish oversized commands.
+        user = os.environ.get("PAM_RUSER") or os.environ.get("PAM_USER") or "?"
+        title = f"sudo on {config['hostname']} ({agent})"
+        body = f"{visible(command)}\n\nuser: {visible(user)}\ncwd: {visible(cwd)}"
+        return exchange(config, agent, title, body, config["timeout"])
+
+    if config["backend"] != "ntfy":
+        raise ValueError("unknown approval backend")
     base = config["url"].rstrip("/")
     host_token = read_token(config["hostTokenFile"])
     reply_token = read_token(config["replyTokenFile"])
@@ -212,13 +234,17 @@ def main():
     if phase != "account" or agent is None:
         return ALLOW
 
-    command, cwd = describe(sudo_pid)
+    command = "(command unavailable)"
     tell_caller(sudo_pid, f"waiting up to {config['timeout']}s for phone approval")
     try:
+        command, cwd = describe(sudo_pid, config["backend"])
         decision = ask_phone(config, agent, command, cwd)
     except Exception as error:  # noqa: BLE001
         log(syslog.LOG_ERR, f"approval request failed for {agent}: {command}: {error!r}")
-        tell_caller(sudo_pid, "approval request failed, denying")
+        if isinstance(error, ValueError) and str(error) == "request too large to show in a notification":
+            tell_caller(sudo_pid, "command too long to show on the phone, denied")
+        else:
+            tell_caller(sudo_pid, "approval request failed, denying")
         return DENY
 
     approved = decision == "approve"

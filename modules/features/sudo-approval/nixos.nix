@@ -8,28 +8,34 @@ let
   cfg = config.modules.nixos.sudo-approval;
   pam = config.security.pam.services.sudo.rules;
 
+  # Vendored unchanged from godkjenn/host/godkjenn_client.py.
+  client = pkgs.writeTextDir "godkjenn_client.py" (builtins.readFile ./godkjenn_client.py);
   helper = pkgs.writers.writePython3 "sudo-approval" {
     flakeIgnore = [ "E501" ];
   } (builtins.readFile ./sudo-approval.py);
 
   # Only token paths are recorded here; the tokens stay in their files.
   helperConfig = pkgs.writeText "sudo-approval.json" (
-    builtins.toJSON {
-      inherit (cfg) timeout priority;
-      inherit (cfg.agents) processNames environmentVariables;
-      inherit (cfg.ntfy)
-        url
-        requestTopic
-        replyTopic
-        hostTokenFile
-        replyTokenFile
-        ;
-      hostname = config.networking.hostName;
-    }
+    builtins.toJSON (
+      {
+        inherit (cfg) backend timeout;
+        inherit (cfg.agents) processNames environmentVariables;
+        hostname = config.networking.hostName;
+      }
+      // (
+        if cfg.backend == "ntfy" then
+          cfg.ntfy // { inherit (cfg) priority; }
+        else
+          {
+            inherit (cfg.godkjenn) url publicKey hostTokenFile;
+            clientPath = "${client}";
+          }
+      )
+    )
   );
 
   # seteuid keeps the helper out of reach of the invoking user, who could
-  # otherwise ptrace it and read the ntfy tokens.
+  # otherwise ptrace it and read the backend tokens.
   pamExecArgs = [
     "quiet"
     "seteuid"
@@ -40,13 +46,26 @@ in
 {
   options.modules.nixos.sudo-approval = {
     enable = lib.mkEnableOption ''
-      phone approval through ntfy for sudo calls made by coding agents.
+      phone approval through ntfy or godkjenn for sudo calls made by coding agents.
       Agents skip the password but every sudo invocation, including one with a
       cached timestamp, waits for an Approve or Deny tap. Other callers keep
       regular password authentication. Detection relies on the caller's
       environment and process ancestry, so it protects against accidents rather
       than an agent that deliberately hides its origin
     '';
+
+    backend = lib.mkOption {
+      type = lib.types.enum [
+        "ntfy"
+        "godkjenn"
+      ];
+      default = "ntfy";
+      description = ''
+        Phone approval service. Only the selected service needs configuration.
+        godkjenn shows the whole command and never truncates it, so a command
+        too long for one notification (roughly 1.8 kB) is denied.
+      '';
+    };
 
     timeout = lib.mkOption {
       type = lib.types.ints.positive;
@@ -71,7 +90,8 @@ in
 
     ntfy = {
       url = lib.mkOption {
-        type = lib.types.str;
+        type = lib.types.nullOr lib.types.str;
+        default = null;
         example = "https://ntfy.example.com";
         description = "Base URL of the ntfy server, without a topic.";
       };
@@ -92,19 +112,44 @@ in
       };
 
       hostTokenFile = lib.mkOption {
-        type = lib.types.path;
+        type = lib.types.nullOr lib.types.path;
+        default = null;
         description = ''
-          Root-readable file with an ntfy access token that may write the
+          Root-only file with an ntfy access token that may write the
           request topic and read the reply topic.
         '';
       };
 
       replyTokenFile = lib.mkOption {
-        type = lib.types.path;
+        type = lib.types.nullOr lib.types.path;
+        default = null;
         description = ''
-          Root-readable file with an ntfy access token that may only write the
+          Root-only file with an ntfy access token that may only write the
           reply topic. It is embedded in the notification's action buttons.
         '';
+      };
+    };
+
+    godkjenn = {
+      url = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "HTTPS base URL of the godkjenn broker (HTTP allowed on loopback).";
+      };
+      hostTokenFile = lib.mkOption {
+        type = lib.types.nullOr (
+          lib.types.pathWith {
+            absolute = true;
+            inStore = false;
+          }
+        );
+        default = null;
+        description = "Absolute path to a root-only file containing the broker host token.";
+      };
+      publicKey = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Pinned base64 uncompressed P-256 public key copied from the phone app.";
       };
     };
 
@@ -140,6 +185,42 @@ in
       {
         assertion = config.security.sudo.enable;
         message = "modules.nixos.sudo-approval requires security.sudo.enable";
+      }
+      {
+        assertion =
+          cfg.backend != "ntfy"
+          || (
+            cfg.ntfy.url != null
+            && cfg.ntfy.url != ""
+            && cfg.ntfy.hostTokenFile != null
+            && cfg.ntfy.replyTokenFile != null
+          );
+        message = "sudo-approval requires ntfy.url, ntfy.hostTokenFile and ntfy.replyTokenFile";
+      }
+      {
+        assertion =
+          cfg.backend != "godkjenn"
+          || (
+            cfg.godkjenn.url != null
+            && cfg.godkjenn.url != ""
+            && cfg.godkjenn.hostTokenFile != null
+            && cfg.godkjenn.publicKey != null
+            && cfg.godkjenn.publicKey != ""
+          );
+        message = "sudo-approval requires godkjenn.url, godkjenn.hostTokenFile and godkjenn.publicKey";
+      }
+      {
+        # The broker refuses requests that expire more than an hour ahead.
+        assertion = cfg.backend != "godkjenn" || cfg.timeout <= 3600;
+        message = "sudo-approval with the godkjenn backend requires timeout <= 3600";
+      }
+      {
+        # The client refuses anything else at runtime, which denies every agent call.
+        assertion =
+          cfg.backend != "godkjenn"
+          || cfg.godkjenn.url == null
+          || builtins.match "(https://.+|http://(localhost|127\\.0\\.0\\.1)(:[0-9]+)?(/.*)?)" cfg.godkjenn.url != null;
+        message = "sudo-approval: godkjenn.url must be https://, or http:// on loopback";
       }
     ];
 
