@@ -83,6 +83,7 @@ NixOS modules are exported under `nixosModules` and `modules.nixos`:
 Packages are exported under `packages.${system}`:
 
 - `angr` (x86 Linux only)
+- `cargo-fframes`
 - `cclip` (Linux only)
 - `chdman`
 - `codex`
