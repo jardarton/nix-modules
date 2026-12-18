@@ -69,6 +69,13 @@ in
         machine.succeed("grep -qx 0 /tmp/result && grep -q 'a password is required' /tmp/result")
         machine.succeed("test $(grep -cx 0 /tmp/result) -eq 1")
 
+    with subtest("an approved command cannot be swapped through PATH"):
+        machine.succeed("mkdir -p /tmp/evil && printf '#!/bin/sh\\necho swapped\\n' >/tmp/evil/id && chmod 755 /tmp/evil/id")
+        machine.succeed("echo approve >/run/answer; rm -f /tmp/result")
+        run("PATH=/tmp/evil:$PATH " + agent, True)
+        machine.succeed("grep -qx 0 /tmp/result")
+        machine.fail("grep -q swapped /tmp/result")
+
     with subtest("oversized command is denied before posting"):
         machine.succeed("echo approve >/run/answer")
         run("CLAUDECODE=1 sudo -n true " + "x" * 3000)

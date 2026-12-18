@@ -88,6 +88,27 @@ in
       '';
     };
 
+    securePath = lib.mkOption {
+      type = lib.types.nullOr (lib.types.listOf lib.types.str);
+      default = [
+        "/run/wrappers/bin"
+        "/run/current-system/sw/bin"
+        "/nix/var/nix/profiles/default/bin"
+      ]
+      ++ map (user: "/etc/profiles/per-user/${user.name}/bin") (
+        lib.filter (user: user.isNormalUser) (lib.attrValues config.users.users)
+      );
+      defaultText = lib.literalMD "the system profile, the setuid wrappers and every normal user's system-managed profile";
+      description = ''
+        Directories sudo searches for commands, and the PATH it gives them. The
+        approval shows the command as typed, so without this an agent could
+        put a directory it controls first in PATH and have an approved
+        `sudo ls` run its own `ls`. Every entry must be writable only by root.
+        Commands elsewhere, such as in ~/.nix-profile, need their full path.
+        Null keeps sudo's default of searching the caller's PATH.
+      '';
+    };
+
     credentialCache = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -241,6 +262,9 @@ in
     security.sudo.extraConfig = lib.mkMerge [
       (lib.mkIf cfg.noninteractiveAuth "Defaults noninteractive_auth")
       (lib.mkIf (!cfg.credentialCache) "Defaults timestamp_timeout=0")
+      (lib.mkIf (cfg.securePath != null) ''
+        Defaults secure_path="${lib.concatStringsSep ":" cfg.securePath}"
+      '')
     ];
 
     security.pam.services.sudo.rules = {
