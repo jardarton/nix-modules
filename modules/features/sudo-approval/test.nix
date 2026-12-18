@@ -134,12 +134,25 @@ in
         assert status("timeout") != 0
         machine.succeed("grep -q 'timed out' /tmp/timeout.log")
 
-    with subtest("cached timestamp still requires approval"):
+    with subtest("a validated session still requires approval"):
         seen = len(requests())
         run_as_alice("cached", "echo alice-password | sudo -S -v && CLAUDECODE=1 sudo -n true")
         request = next_request(seen)
         tap(request, "Approve")
         assert status("cached") == 0
+
+    with subtest("an approved agent call leaves no ticket for a call that hides the agent"):
+        seen = len(requests())
+        run_as_alice("ticket", "CLAUDECODE=1 sudo -n true && sudo -n id -u")
+        tap(next_request(seen), "Approve")
+        assert status("ticket") != 0
+        machine.succeed("grep -q approved /tmp/ticket.log")
+        machine.succeed("grep -q 'a password is required' /tmp/ticket.log")
+        machine.fail("grep -qx 0 /tmp/ticket.log")
+
+    with subtest("a password does not carry over to the next call either"):
+        run_as_alice("nocache", "echo alice-password | sudo -S true && sudo -n true")
+        assert status("nocache") != 0
 
     with subtest("humans keep password authentication without approval"):
         seen = len(requests())

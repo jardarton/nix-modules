@@ -88,6 +88,18 @@ in
       '';
     };
 
+    credentialCache = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether sudo keeps its credential timestamp. An approved agent call
+        would leave one behind, and a later call from the same session that no
+        longer looks like an agent would then run without a password or an
+        approval. Without the cache every sudo call authenticates again, so
+        people type their password each time.
+      '';
+    };
+
     ntfy = {
       url = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
@@ -219,12 +231,17 @@ in
         assertion =
           cfg.backend != "godkjenn"
           || cfg.godkjenn.url == null
-          || builtins.match "(https://.+|http://(localhost|127\\.0\\.0\\.1)(:[0-9]+)?(/.*)?)" cfg.godkjenn.url != null;
+          ||
+            builtins.match "(https://.+|http://(localhost|127\\.0\\.0\\.1)(:[0-9]+)?(/.*)?)" cfg.godkjenn.url
+            != null;
         message = "sudo-approval: godkjenn.url must be https://, or http:// on loopback";
       }
     ];
 
-    security.sudo.extraConfig = lib.mkIf cfg.noninteractiveAuth "Defaults noninteractive_auth";
+    security.sudo.extraConfig = lib.mkMerge [
+      (lib.mkIf cfg.noninteractiveAuth "Defaults noninteractive_auth")
+      (lib.mkIf (!cfg.credentialCache) "Defaults timestamp_timeout=0")
+    ];
 
     security.pam.services.sudo.rules = {
       # Lets agents skip the password; on any other result the regular stack runs.

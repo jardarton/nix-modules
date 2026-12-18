@@ -58,10 +58,16 @@ in
             expected = {"approve": "^0$", "timeout": "timed out", "broker-error": "timed out"}.get(mode, "denied from phone")
             machine.succeed(f"grep -q '{expected}' /tmp/result")
 
-    with subtest("cached timestamp still requires approval"):
+    with subtest("a validated session still requires approval"):
         machine.succeed("echo deny >/run/answer")
-        run("echo alice-password | sudo -S -v && sudo -n true && " + agent)
+        run("echo alice-password | sudo -S -v && " + agent)
         machine.succeed("grep -q '^sudo -n id -u' /run/request")
+
+    with subtest("an approved agent call leaves no ticket for a call that hides the agent"):
+        machine.succeed("echo approve >/run/answer; rm -f /tmp/result")
+        run(agent + " && sudo -n id -g")
+        machine.succeed("grep -qx 0 /tmp/result && grep -q 'a password is required' /tmp/result")
+        machine.succeed("test $(grep -cx 0 /tmp/result) -eq 1")
 
     with subtest("oversized command is denied before posting"):
         machine.succeed("echo approve >/run/answer")
