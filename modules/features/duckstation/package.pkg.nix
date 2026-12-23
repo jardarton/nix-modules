@@ -9,10 +9,10 @@
 }:
 let
   pname = "duckstation";
-  version = "0.1-13119";
+  version = "0.1-13173";
   src = fetchurl {
     url = "https://github.com/stenzek/duckstation/releases/download/latest/DuckStation-x64.AppImage";
-    hash = "sha256-E4fkSUPUFAWbDe7gXhJUP2BUaGoBF1m09EEMNpBK9nQ=";
+    hash = "sha256-FBR9Dd52NPFUpa5Af3OOUOCLprS219N0wDK5oVXV+O8=";
   };
   contents = appimageTools.extract { inherit pname version src; };
 in
