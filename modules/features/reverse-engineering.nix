@@ -29,7 +29,28 @@
       ...
     }:
     let
-      inherit (pkgs.python3Packages) angr pycparser;
+      python3 = pkgs.python3.override {
+        packageOverrides = _final: prev: {
+          pyvex = prev.pyvex.overridePythonAttrs (
+            old:
+            lib.optionalAttrs (old.version == "10.0.8") {
+              # nixpkgs bumped the version but kept the 10.0.7 source hash, so
+              # it builds the old code. The new name avoids reusing that source.
+              src = pkgs.fetchFromGitHub {
+                name = "pyvex-10.0.8-source";
+                owner = "angr";
+                repo = "pyvex";
+                tag = "v10.0.8";
+                fetchSubmodules = true;
+                hash = "sha256-Ths+osivSyEYjd0oO364Rw8aLhTJjLJ9TPWuavUnE90=";
+              };
+              # This source sets its own version, which conflicts with the hook.
+              nativeBuildInputs = lib.remove prev.pyprojectVersionPatchHook old.nativeBuildInputs;
+            }
+          );
+        };
+      };
+      inherit (python3.pkgs) angr pycparser;
     in
     {
       packages = {
@@ -47,6 +68,15 @@
                 hash = "sha256-vcjOK9K7M8OBsPzKmyzLjFN9igTNQi/8sl0yuIE6vNI=";
               }
             );
+          # nixpkgs ships grpcio-tools 1.86, just past angr 10.0.8's build bound.
+          # The bound keeps the generated protobuf code loadable, which the smoke
+          # check covers by importing it.
+          postPatch =
+            (old.postPatch or "")
+            + lib.optionalString (angr.version == "10.0.8") ''
+              substituteInPlace pyproject.toml \
+                --replace-fail '"grpcio-tools>=1.80,<1.86"' '"grpcio-tools>=1.80"'
+            '';
         });
       };
 
@@ -54,7 +84,7 @@
         angr-smoke =
           pkgs.runCommand "angr-smoke"
             {
-              nativeBuildInputs = [ (pkgs.python3.withPackages (_: [ config.packages.angr ])) ];
+              nativeBuildInputs = [ (python3.withPackages (_: [ config.packages.angr ])) ];
             }
             ''
               python ${./reverse-engineering/angr-smoke.py}

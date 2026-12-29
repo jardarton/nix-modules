@@ -6,8 +6,12 @@ import cle
 import pyvex
 from angr import claripy, rustylib
 
+# Importing generated protobuf code validates it against the runtime library.
+from angr.protos import cfg_pb2, function_pb2, primitives_pb2, variables_pb2, xrefs_pb2
+
 assert len({module.__version__ for module in (angr, archinfo, cle, pyvex)}) == 1
 assert rustylib is not None
+assert all((cfg_pb2, function_pb2, primitives_pb2, variables_pb2, xrefs_pb2))
 
 # Execute only MOV EAX, 42; do not execute RET with an uninitialized stack.
 project = angr.load_shellcode(bytes.fromhex("b82a000000c3"), arch="amd64")
