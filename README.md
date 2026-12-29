@@ -103,6 +103,7 @@ Packages are exported under `packages.${system}`:
 - `openbios` (Linux only)
 - `playwright-cli`
 - `stack`
+- `terminal-browser`
 
 The bundled `angr` package is available only on x86 Linux. On other platforms,
 enabling `modules.home.reverse-engineering.dynamicAnalysis.enable` requires
