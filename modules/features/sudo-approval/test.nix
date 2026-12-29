@@ -121,6 +121,14 @@ in
         assert status("approve") == 0
         machine.succeed("grep -q approved /tmp/approve.log")
 
+    with subtest("status messages are not written to a file the caller only opened for reading"):
+        machine.succeed("echo untouched > /var/root-owned && chmod 644 /var/root-owned")
+        seen = len(requests())
+        run_as_alice("ro-stderr", "CLAUDECODE=1 sudo -n true 2</var/root-owned")
+        tap(next_request(seen), "Deny")
+        assert status("ro-stderr") != 0
+        assert machine.succeed("cat /var/root-owned") == "untouched\n"
+
     with subtest("denied agent call fails, detected through process ancestry"):
         seen = len(requests())
         run_as_alice("deny", "/tmp/claude -c 'sudo true; exit $?'")

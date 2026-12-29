@@ -14,6 +14,7 @@ import json
 import os
 import secrets
 import shlex
+import stat
 import sys
 import syslog
 import time
@@ -113,13 +114,40 @@ def describe(sudo_pid, backend):
     return command, cwd
 
 
-def tell_caller(sudo_pid, message):
-    # Agents usually run without a terminal, so write straight to sudo's stderr.
+def fd_is_writable_by_caller(sudo_pid, fd_num):
+    """Check that sudo's fd was originally opened for writing by the caller."""
     try:
-        with open(f"/proc/{sudo_pid}/fd/2", "a") as f:
-            f.write(f"sudo-approval: {message}\n")
+        fdinfo = read_proc(sudo_pid, f"fdinfo/{fd_num}").decode(errors="replace")
+    except OSError:
+        return False
+    for line in fdinfo.splitlines():
+        if line.startswith("flags:"):
+            try:
+                flags = int(line.split(":", 1)[1].strip(), 8)
+            except ValueError:
+                return False
+            return (flags & os.O_ACCMODE) in (os.O_WRONLY, os.O_RDWR)
+    return False
+
+
+def tell_caller(sudo_pid, message):
+    # Agents usually run without a terminal, so write straight to sudo's stderr,
+    # but only if the invoking user originally opened fd 2 writable (re-opening
+    # /proc/<pid>/fd/2 as root would otherwise bypass O_RDONLY on root files).
+    if not fd_is_writable_by_caller(sudo_pid, 2):
+        return
+    try:
+        fd = os.open(f"/proc/{sudo_pid}/fd/2", os.O_WRONLY | os.O_APPEND | os.O_NONBLOCK)
+    except OSError:
+        return
+    try:
+        if stat.S_ISDIR(os.fstat(fd).st_mode):
+            return
+        os.write(fd, f"sudo-approval: {message}\n".encode("utf-8"))
     except OSError:
         pass
+    finally:
+        os.close(fd)
 
 
 def read_token(path):
