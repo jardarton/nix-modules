@@ -79,7 +79,7 @@ let
 
     # Overview and focus behavior
     hotarea_size = 10;
-    enable_hotarea = 1;
+    hotarea_bottom_left = "toggleoverview";
     overview_gap_inner = 5;
     overview_gap_outer = 30;
     no_border_when_single = 0;
