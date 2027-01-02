@@ -15,6 +15,7 @@ Home Manager modules are exported under `homeModules` and
 `modules.homeManager`:
 
 - `aerospace`
+- `agent-screens` (Linux only)
 - `ai`
 - `bat`
 - `bitwarden`
@@ -83,6 +84,7 @@ NixOS modules are exported under `nixosModules` and `modules.nixos`:
 
 Packages are exported under `packages.${system}`:
 
+- `agent-screens` (Linux only)
 - `angr` (x86 Linux only)
 - `cargo-fframes`
 - `cclip` (Linux only)
@@ -274,6 +276,15 @@ disables sleep, reboots after a kernel panic or oops, and warns at login when th
 running kernel has crashed before. Two settings under
 `modules.nixos.unattended-host` stay opt-in because they depend on the hardware:
 `hardwareWatchdog.enable` and `batteryChargeLimit`.
+
+`homeModules.agent-screens` gives each coding agent session a private X screen that
+the agent sees and controls over MCP. Claude Code is registered automatically. For
+Codex, merge `config.modules.home.agent-screens.codexSettings` into a Codex
+configuration you manage, such as `/etc/codex/config.toml`. To watch a screen, tunnel
+its VNC port over SSH (`agent-screens list` shows the ports) and use the password in
+`~/.config/agent-screens/vnc-password`. `tailscale.enable` forwards the ports to the
+tailnet instead. Screens keep private X input and windows apart, but agents still run
+as your user and share its files and D-Bus session.
 
 Importing `flakeModules.default` only registers the public module collections and
 packages in a flake-parts consumer; it does not activate every Home Manager or

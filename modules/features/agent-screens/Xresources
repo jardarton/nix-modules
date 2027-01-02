@@ -1,0 +1,5 @@
+XTerm*background: #100f12
+XTerm*foreground: #ffffff
+XTerm*faceName: monospace
+XTerm*faceSize: 12
+XTerm*saveLines: 10000
