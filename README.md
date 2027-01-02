@@ -76,6 +76,7 @@ NixOS modules are exported under `nixosModules` and `modules.nixos`:
 - `oryx`
 - `stylix`
 - `sudo-approval`
+- `unattended-host`
 - `wifi`
 
 ### Packages
@@ -267,6 +268,12 @@ supply `modules.nixos.disk-monitor.ntfyUrl` with your notification topic URL.
 There is no default URL to avoid sending alerts to an unrelated endpoint.
 Similarly, `nixosModules.sudo-approval` stays disabled until enabled with a
 consumer-supplied ntfy server and access tokens.
+
+`nixosModules.unattended-host` is for machines nobody sits at. Importing it
+disables sleep, reboots after a kernel panic or oops, and warns at login when the
+running kernel has crashed before. Two settings under
+`modules.nixos.unattended-host` stay opt-in because they depend on the hardware:
+`hardwareWatchdog.enable` and `batteryChargeLimit`.
 
 Importing `flakeModules.default` only registers the public module collections and
 packages in a flake-parts consumer; it does not activate every Home Manager or
